@@ -1,0 +1,515 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>SHIB: kriptografik aktiv</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Jiddiy, bosiq dizayn: oq-kulrang fon, bitta to‘q ko‘k aksent.
+   Har bir varaq (sheet) alohida sahifa: rejasi yuqorida, matni pastda. */
+:root{
+  --bg:#f5f6f8;--paper:#ffffff;--fg:#14171c;--muted:#5b6370;--line:#dde1e8;--line2:#c9cfd9;
+  --accent:#1d4ed8;--accent-soft:#e8eefc;--ink:#0c1220;--warn:#9a3412;--warn-soft:#fdf1ea;
+  --serif:"Libre Baskerville",Georgia,serif;--sans:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116;--paper:#161a21;--fg:#e8ebf0;--muted:#98a1ae;--line:#2a303a;--line2:#3a4250;
+    --accent:#7ea4ff;--accent-soft:#1b2540;--ink:#e8ebf0;--warn:#fdba74;--warn-soft:#2a1d14;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116;--paper:#161a21;--fg:#e8ebf0;--muted:#98a1ae;--line:#2a303a;--line2:#3a4250;
+  --accent:#7ea4ff;--accent-soft:#1b2540;--ink:#e8ebf0;--warn:#fdba74;--warn-soft:#2a1d14;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.7;overflow-x:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px;min-height:100vh}
+h1,h2,h3{margin:0;line-height:1.2}
+h1{font-family:var(--serif);font-size:clamp(30px,4.6vw,46px);font-weight:700;letter-spacing:-.01em}
+h2{font-family:var(--serif);font-size:clamp(22px,3vw,30px);font-weight:700;margin:0 0 12px}
+h3{font-size:17px;font-weight:700;margin:0 0 8px}
+p{margin:0 0 14px;max-width:72ch}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:6px}
+.muted{color:var(--muted)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:4px}
+
+/* Yuqori panel */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top-in{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0}
+.brand{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--fg)}
+.brand small{display:block;font-family:var(--sans);font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em}
+.sig{display:inline-block;font-size:12.5px;font-weight:600;color:#fff;background:var(--accent);padding:6px 12px;border-radius:6px;white-space:nowrap}
+
+/* Varaq navigatsiyasi (tablar) */
+.tabs{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--muted);padding:12px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--fg)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tab .n{font-variant-numeric:tabular-nums;margin-right:4px;color:var(--muted)}
+
+/* Varaqlar */
+.sheets{max-width:1100px;margin:0 auto;padding-top:28px}
+.sheet{display:none;animation:fadein .35s ease}
+.sheet.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+
+.page{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.page-head{padding:28px 32px 22px;border-bottom:1px solid var(--line)}
+.crumb{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.lede{font-family:var(--serif);font-size:clamp(16px,2vw,18px);line-height:1.6;color:var(--fg);margin:12px 0 0;max-width:68ch}
+
+/* Reja: varaqning yuqorisida bo‘limlar ro‘yxati */
+.plan{background:var(--bg);border-bottom:1px solid var(--line);padding:18px 32px}
+.plan h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.plan ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px}
+.plan li{margin:0;font-size:14.5px}
+.plan li a{color:var(--fg);text-decoration:none;border-bottom:1px dashed var(--line2)}
+.plan li a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+
+.page-body{padding:8px 32px 28px}
+.part{padding:22px 0;border-bottom:1px solid var(--line)}
+.part:last-child{border-bottom:0}
+.part h3 .k{font-size:12px;font-weight:600;color:var(--muted);margin-right:8px}
+
+/* Ko‘rsatkichlar */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0}
+.kpi div{padding:16px;background:var(--paper)}
+.kpi div+div{border-left:1px solid var(--line)}
+.kpi b{display:block;font-family:var(--serif);font-size:24px;line-height:1.2}
+.kpi small{color:var(--muted);font-size:13px}
+@media(max-width:640px){.kpi{grid-template-columns:1fr 1fr}.kpi div:nth-child(3){border-left:0}.kpi div:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* Zanjir */
+.chain{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:16px 0}
+.blk{flex:1 1 190px;min-width:0;border:1px solid var(--line2);border-radius:8px;padding:12px 14px;background:var(--bg)}
+.blk b{display:block;font-size:14px;margin-bottom:4px}
+.blk code{display:block;word-break:break-all;background:none;color:var(--muted);padding:0;font-size:12px;line-height:1.55}
+.arr{align-self:center;color:var(--muted);font-size:18px}
+
+/* Jadval */
+.tablewrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap}
+
+/* Qadamlar */
+ol.steps{list-style:none;padding:0;margin:14px 0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);margin:0}
+ol.steps li:last-child{border-bottom:1px solid var(--line)}
+ol.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+ol.steps li p{margin:0}
+
+/* Xabarlar */
+.note,.warn{border-radius:8px;padding:14px 18px;margin:16px 0}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent)}
+.warn{background:var(--warn-soft);border-left:3px solid var(--warn)}
+.note b,.warn b{display:block;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.note b{color:var(--accent)}
+.warn b{color:var(--warn)}
+.note p,.warn p{margin:0}
+
+/* Vaqt chizig‘i */
+.tl{list-style:none;padding:0;margin:14px 0;border-left:2px solid var(--line2)}
+.tl li{position:relative;padding:0 0 16px 20px;margin:0}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--accent)}
+.tl .y{font-size:13px;font-weight:600;color:var(--accent)}
+.tl p{margin:2px 0 0}
+
+/* Pastki navigatsiya */
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 32px;border-top:1px solid var(--line);background:var(--bg)}
+.pager button{font:inherit;font-size:14px;font-weight:600;color:var(--accent);background:var(--paper);border:1px solid var(--line2);border-radius:8px;padding:10px 16px;cursor:pointer}
+.pager button:hover:not(:disabled){border-color:var(--accent)}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager .pos{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.foot{max-width:1100px;margin:28px auto 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+
+@media(max-width:760px){
+  .page-head,.plan,.page-body{padding-left:20px;padding-right:20px}
+  .pager{padding:16px 20px}
+  .plan ol{grid-template-columns:1fr}
+  .sig{display:none}
+}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">Shiba Inu (SHIB)<small>Kriptografik aktiv · Blokchain</small></div>
+    <span class="sig">IB 51/24 · Shavkatov Dilshod</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Varaqlar" id="tabs"></nav>
+</header>
+
+<main class="sheets" id="sheets">
+
+<!-- 1 -->
+<section class="sheet" data-title="Kirish">
+  <div class="page">
+    <div class="page-head">
+      <div class="crumb">1-varaq · Kirish</div>
+      <h1>SHIB nima?</h1>
+      <p class="lede">SHIB — Ethereum blokchaini ustida ishlaydigan token. U o‘zi alohida blokchain emas, balki boshqa tarmoq ustida yashaydigan kriptografik aktiv.</p>
+    </div>
+    <div class="plan">
+      <h3>Reja</h3>
+      <ol>
+        <li><a href="#s1-1">1.1 Qisqa tarix</a></li>
+        <li><a href="#s1-2">1.2 Asosiy raqamlar</a></li>
+        <li><a href="#s1-3">1.3 Qanday tur</a></li>
+      </ol>
+    </div>
+    <div class="page-body">
+      <div class="part" id="s1-1">
+        <h3><span class="k">1.1</span>Qisqa tarix</h3>
+        <p>2020-yil avgust oyida noma’lum muallif “Ryoshi” nomi bilan chiqarilgan. Loyiha Dogecoin’dan ilhomlangan memecoin sifatida boshlangan.</p>
+      </div>
+      <div class="part" id="s1-2">
+        <h3><span class="k">1.2</span>Asosiy raqamlar</h3>
+        <div class="kpi">
+          <div><b>2020</b><small>Chiqarilgan yil</small></div>
+          <div><b>10¹⁵</b><small>Jami token miqdori</small></div>
+          <div><b>ERC-20</b><small>Token standarti</small></div>
+          <div><b>Ethereum</b><small>Asosiy blokchain</small></div>
+        </div>
+      </div>
+      <div class="part" id="s1-3">
+        <h3><span class="k">1.3</span>Qanday tur</h3>
+        <p>SHIB alohida tarmoq emas. U Ethereum’dagi smart contract orqali yaratilgan token: balanslarni shartnoma saqlaydi, o‘tkazmalarni esa tarmoq tasdiqlaydi.</p>
+      </div>
+    </div>
+    <div class="pager"><button data-prev disabled>← Oldingi</button><span class="pos"></span><button data-next>Keyingi →</button></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="sheet" data-title="Hash zanjiri">
+  <div class="page">
+    <div class="page-head">
+      <div class="crumb">2-varaq · Blokchain tuzilishi</div>
+      <h1>Hash zanjiri</h1>
+      <p class="lede">Har bir blok o‘zidan oldingi blokning hashini o‘z ichiga oladi. Shu sababli zanjirni orqaga qarab o‘zgartirib bo‘lmaydi.</p>
+    </div>
+    <div class="plan">
+      <h3>Reja</h3>
+      <ol>
+        <li><a href="#s2-1">2.1 Bloklar bog‘lanishi</a></li>
+        <li><a href="#s2-2">2.2 Buzilish qanday seziladi</a></li>
+      </ol>
+    </div>
+    <div class="page-body">
+      <div class="part" id="s2-1">
+        <h3><span class="k">2.1</span>Bloklar bog‘lanishi</h3>
+        <div class="chain" aria-label="Hash zanjiri">
+          <div class="blk"><b>Blok 1</b><code>prev: 0000…<br>hash: a3f9…71c2</code></div>
+          <div class="arr">→</div>
+          <div class="blk"><b>Blok 2</b><code>prev: a3f9…71c2<br>hash: 5d0e…b8a1</code></div>
+          <div class="arr">→</div>
+          <div class="blk"><b>Blok 3</b><code>prev: 5d0e…b8a1<br>hash: c712…09f4</code></div>
+        </div>
+      </div>
+      <div class="part" id="s2-2">
+        <h3><span class="k">2.2</span>Buzilish qanday seziladi</h3>
+        <p>Agar Blok 1 ma’lumoti o‘zgarsa, uning hashi ham o‘zgaradi. Blok 2 esa eski hashni saqlagani uchun zanjir buziladi va tarmoq buni darhol aniqlaydi.</p>
+      </div>
+    </div>
+    <div class="pager"><button data-prev>← Oldingi</button><span class="pos"></span><button data-next>Keyingi →</button></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="sheet" data-title="Hash funksiyasi">
+  <div class="page">
+    <div class="page-head">
+      <div class="crumb">3-varaq · Kriptografik primitiv</div>
+      <h1>Hash funksiyasi</h1>
+      <p class="lede">SHA-256 kabi xesh funksiyasi istalgan uzunlikdagi kirishni qat’iy uzunlikdagi chiqishga aylantiradi.</p>
+    </div>
+    <div class="plan">
+      <h3>Reja</h3>
+      <ol>
+        <li><a href="#s3-1">3.1 Asosiy xususiyatlar</a></li>
+        <li><a href="#s3-2">3.2 Misol</a></li>
+      </ol>
+    </div>
+    <div class="page-body">
+      <div class="part" id="s3-1">
+        <h3><span class="k">3.1</span>Asosiy xususiyatlar</h3>
+        <ul>
+          <li>Bir xil kirish doim bir xil chiqish beradi.</li>
+          <li>Chiqishdan kirishni tiklash amaliy jihatdan mumkin emas (bir tomonlama).</li>
+          <li>Kichik o‘zgarish ham butunlay boshqa natija beradi.</li>
+        </ul>
+      </div>
+      <div class="part" id="s3-2">
+        <h3><span class="k">3.2</span>Misol</h3>
+        <div class="tablewrap">
+        <table>
+          <tr><th>Kirish</th><th>Chiqish (SHA-256, qisqartirilgan)</th></tr>
+          <tr><td><code>SHIB</code></td><td><code>2f4b…9a10</code></td></tr>
+          <tr><td><code>SHIb</code></td><td><code>e07c…4d58</code></td></tr>
+        </table>
+        </div>
+        <p class="muted">Faqat bitta harf o‘zgardi, chiqish esa umuman boshqa.</p>
+      </div>
+    </div>
+    <div class="pager"><button data-prev>← Oldingi</button><span class="pos"></span><button data-next>Keyingi →</button></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="sheet" data-title="Kalit juftligi">
+  <div class="page">
+    <div class="page-head">
+      <div class="crumb">4-varaq · Asimmetrik kriptografiya</div>
+      <h1>Kalit juftligi</h1>
+      <p class="lede">Har bir hamyon ikki kalitdan iborat: yopiq kalit sir, ochiq kalitdan manzil hosil qilinadi.</p>
+    </div>
+    <div class="plan">
+      <h3>Reja</h3>
+      <ol>
+        <li><a href="#s4-1">4.1 Kalitlar vazifasi</a></li>
+        <li><a href="#s4-2">4.2 Xavfsizlik qoidasi</a></li>
+      </ol>
+    </div>
+    <div class="page-body">
+      <div class="part" id="s4-1">
+        <h3><span class="k">4.1</span>Kalitlar vazifasi</h3>
+        <div class="tablewrap">
+        <table>
+          <tr><th>Kalit</th><th>Ko‘rinadimi</th><th>Vazifasi</th></tr>
+          <tr><td>Yopiq kalit</td><td>Yo‘q, sir saqlanadi</td><td>Tranzaksiyani imzolaydi</td></tr>
+          <tr><td>Ochiq kalit</td><td>Ha, ommaviy</td><td>Imzoni tekshiradi, manzil hosil qiladi</td></tr>
+        </table>
+        </div>
+      </div>
+      <div class="part" id="s4-2">
+        <h3><span class="k">4.2</span>Xavfsizlik qoidasi</h3>
+        <div class="warn"><b>Muhim</b><p>Yopiq kalitni yo‘qotsangiz, mablag‘ni hech kim qaytara olmaydi. Uni hech kimga bermang va hech qayerga kiritmang.</p></div>
+      </div>
+    </div>
+    <div class="pager"><button data-prev>← Oldingi</button><span class="pos"></span><button data-next>Keyingi →</button></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="sheet" data-title="Raqamli imzo">
+  <div class="page">
+    <div class="page-head">
+      <div class="crumb">5-varaq · Tasdiqlash</div>
+      <h1>Raqamli imzo</h1>
+      <p class="lede">Tranzaksiya yopiq kalit bilan imzolanadi, tarmoq esa ochiq kalit bilan tekshiradi. Yopiq kalit hech qachon ko‘rsatilmaydi.</p>
+    </div>
+    <div class="plan">
+      <h3>Reja</h3>
+      <ol>
+        <li><a href="#s5-1">5.1 Jarayon bosqichlari</a></li>
+      </ol>
+    </div>
+    <div class="page-body">
+      <div class="part" id="s5-1">
+        <h3><span class="k">5.1</span>Jarayon bosqichlari</h3>
+        <ol class="steps">
+          <li><p><b>Tranzaksiya tuziladi:</b> kimdan, kimga, qancha SHIB.</p></li>
+          <li><p><b>Imzolanadi:</b> yopiq kalit tranzaksiyaga imzo qo‘shadi.</p></li>
+          <li><p><b>Tekshiriladi:</b> tarmoq ochiq kalit yordamida imzo haqiqiyligini tasdiqlaydi.</p></li>
+          <li><p><b>Blokka yoziladi:</b> tasdiqlangan tranzaksiya zanjirga qo‘shiladi.</p></li>
+        </ol>
+      </div>
+    </div>
+    <div class="pager"><button data-prev>← Oldingi</button><span class="pos"></span><button data-next>Keyingi →</button></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="sheet" data-title="Ekotizim">
+  <div class="page">
+    <div class="page-head">
+      <div class="crumb">6-varaq · Ekotizim</div>
+      <h1>SHIB ekotizimi</h1>
+      <p class="lede">Token chiqarilgandan keyin loyiha o‘z ekotizimini kengaytirdi.</p>
+    </div>
+    <div class="plan">
+      <h3>Reja</h3>
+      <ol>
+        <li><a href="#s6-1">6.1 Asosiy komponentlar</a></li>
+      </ol>
+    </div>
+    <div class="page-body">
+      <div class="part" id="s6-1">
+        <h3><span class="k">6.1</span>Asosiy komponentlar</h3>
+        <div class="tablewrap">
+        <table>
+          <tr><th>Komponent</th><th>Vazifasi</th><th>Texnik jihati</th></tr>
+          <tr><td>ShibaSwap</td><td>Tokenlarni almashtirish (DEX)</td><td>Smart contract orqali savdo</td></tr>
+          <tr><td>Shibarium</td><td>Layer 2 tarmog‘i, 2023</td><td>Asosiy zanjirga tayangan, tezroq tasdiqlash</td></tr>
+          <tr><td>BONE, LEASH</td><td>Qo‘shimcha tokenlar</td><td>Xuddi shu ERC-20 standarti</td></tr>
+        </table>
+        </div>
+      </div>
+    </div>
+    <div class="pager"><button data-prev>← Oldingi</button><span class="pos"></span><button data-next>Keyingi →</button></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="sheet" data-title="Tarix">
+  <div class="page">
+    <div class="page-head">
+      <div class="crumb">7-varaq · Tarix</div>
+      <h1>Qisqa xronologiya</h1>
+      <p class="lede">Asosiy voqealar ketma-ketligi.</p>
+    </div>
+    <div class="plan">
+      <h3>Reja</h3>
+      <ol>
+        <li><a href="#s7-1">7.1 Voqealar</a></li>
+      </ol>
+    </div>
+    <div class="page-body">
+      <div class="part" id="s7-1">
+        <h3><span class="k">7.1</span>Voqealar</h3>
+        <ul class="tl">
+          <li><div class="y">2020 · avgust</div><p>SHIB chiqarildi. Tokenlarning katta qismi Vitalik Buterin’ga yuborildi.</p></li>
+          <li><div class="y">2021</div><p>Narx keskin ko‘tarildi, ommaviy qiziqish kuchaydi. ShibaSwap ishga tushdi.</p></li>
+          <li><div class="y">2023</div><p>Shibarium Layer 2 tarmog‘i ishga tushdi.</p></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pager"><button data-prev>← Oldingi</button><span class="pos"></span><button data-next>Keyingi →</button></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="sheet" data-title="Xavflar">
+  <div class="page">
+    <div class="page-head">
+      <div class="crumb">8-varaq · Xavflar</div>
+      <h1>Investitsiyadan oldin</h1>
+      <p class="lede">Bu aktivning asosiy xavflarini tushuning.</p>
+    </div>
+    <div class="plan">
+      <h3>Reja</h3>
+      <ol>
+        <li><a href="#s8-1">8.1 Asosiy xavflar</a></li>
+        <li><a href="#s8-2">8.2 Xulosa</a></li>
+      </ol>
+    </div>
+    <div class="page-body">
+      <div class="part" id="s8-1">
+        <h3><span class="k">8.1</span>Asosiy xavflar</h3>
+        <div class="warn"><b>Ogohlantirish</b>
+          <ul style="margin:0">
+            <li>Narx juda tez va keskin o‘zgaradi, katta yo‘qotish mumkin.</li>
+            <li>Qiymat asosan ommaviy qiziqish va spekulyatsiyaga bog‘liq.</li>
+            <li>Smart contract xatolari va firibgarlik xavfi bor.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="part" id="s8-2">
+        <h3><span class="k">8.2</span>Xulosa</h3>
+        <p>Kriptografiya tarmoq ishonchini matematik kafolat bilan ta’minlaydi, ammo aktivning narxini hech kim kafolatlamaydi. Qaror qabul qilishdan oldin mustaqil tadqiq qiling.</p>
+        <p class="muted" style="font-size:14.5px">Bu moliyaviy maslahat emas.</p>
+      </div>
+    </div>
+    <div class="pager"><button data-prev>← Oldingi</button><span class="pos"></span><button data-next>Keyingi →</button></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="sheet" data-title="Manbalar">
+  <div class="page">
+    <div class="page-head">
+      <div class="crumb">9-varaq · Manbalar</div>
+      <h1>Foydalanilgan manbalar</h1>
+      <p class="lede">Ma’lumotlar quyidagi manbalarga asoslangan.</p>
+    </div>
+    <div class="plan">
+      <h3>Reja</h3>
+      <ol>
+        <li><a href="#s9-1">9.1 Manbalar ro‘yxati</a></li>
+      </ol>
+    </div>
+    <div class="page-body">
+      <div class="part" id="s9-1">
+        <h3><span class="k">9.1</span>Manbalar ro‘yxati</h3>
+        <ul>
+          <li>EIP-20 (ERC-20 standarti), ethereum.org</li>
+          <li>Shiba Inu rasmiy sayti, shib.io</li>
+          <li>NIST FIPS 180-4 (SHA-256 standarti)</li>
+        </ul>
+        <p class="muted" style="font-size:14.5px">So‘nggi narx va holat uchun rasmiy manbalarni tekshiring.</p>
+      </div>
+    </div>
+    <div class="pager"><button data-prev>← Oldingi</button><span class="pos"></span><button data-next>Keyingi →</button></div>
+  </div>
+</section>
+
+</main>
+
+<div class="foot" style="padding-left:0;padding-right:0">
+  <span>Tayyorladi: Shavkatov Dilshod · IB 51/24</span>
+  <span>Varaqlar: tablar, Oldingi/Keyingi va ← → tugmalari bilan</span>
+</div>
+
+<script>
+(function(){
+  const sheets=[...document.querySelectorAll('.sheet')];
+  const tabs=document.getElementById('tabs');
+  const N=sheets.length;
+  let cur=0;
+
+  /* Tablar */
+  sheets.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.className='tab';
+    b.setAttribute('role','tab');
+    b.innerHTML='<span class="n">'+(i+1)+'</span>'+s.dataset.title;
+    b.onclick=()=>show(i);
+    tabs.appendChild(b);
+  });
+
+  function show(i){
+    if(i<0||i>=N)return;
+    cur=i;
+    sheets.forEach((s,k)=>s.classList.toggle('active',k===i));
+    [...tabs.children].forEach((t,k)=>{t.setAttribute('aria-selected',k===i?'true':'false');});
+    document.querySelectorAll('.pager').forEach(p=>{
+      const pos=p.querySelector('.pos');
+      if(pos)pos.textContent=(cur+1)+' / '+N;
+      p.querySelector('[data-prev]').disabled=cur===0;
+      p.querySelector('[data-next]').disabled=cur===N-1;
+    });
+    const act=tabs.children[i];
+    if(act&&act.scrollIntoView)act.scrollIntoView({block:'nearest',inline:'nearest'});
+    try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+
+  document.querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>show(cur-1));
+  document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>show(cur+1));
+
+  /* Reja bandiga bosilganda shu bo‘limga o‘tish */
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('.plan a');
+    if(!a)return;
+    e.preventDefault();
+    const el=document.querySelector(a.getAttribute('href'));
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight')show(cur+1);
+    if(e.key==='ArrowLeft')show(cur-1);
+  });
+
+  const h=parseInt(location.hash.slice(1),10);
+  show(!isNaN(h)&&h>=1&&h<=N?h-1:0);
+})();
+</script>
+
+</body></html>
